@@ -34,11 +34,11 @@ export default function Home() {
     const [loading, setLoading] = useState(false);
     const [results, setResults] = useState<any[]>([]);
     const [flagged, setFlagged] = useState(false);
+    const [isDragging, setIsDragging] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
-    const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        if (file) {
+    const handleFile = (file: File) => {
+        if (file.type.startsWith('image/')) {
             const reader = new FileReader();
             reader.onloadend = () => {
                 const rawData = reader.result as string;
@@ -48,6 +48,35 @@ export default function Home() {
                 });
             };
             reader.readAsDataURL(file);
+        }
+    };
+
+    const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            handleFile(file);
+        }
+    };
+
+    const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsDragging(true);
+    };
+
+    const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsDragging(false);
+    };
+
+    const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsDragging(false);
+        const file = e.dataTransfer.files?.[0];
+        if (file) {
+            handleFile(file);
         }
     };
 
@@ -157,7 +186,13 @@ export default function Home() {
                         accept="image/*"
                         style={{ display: 'none' }}
                     />
-                    <div className="upload-area" onClick={() => fileInputRef.current?.click()}>
+                    <div
+                        className={`upload-area ${isDragging ? 'dragging' : ''}`}
+                        onClick={() => fileInputRef.current?.click()}
+                        onDragOver={handleDragOver}
+                        onDragLeave={handleDragLeave}
+                        onDrop={handleDrop}
+                    >
                         {image ? (
                             <img src={image} alt="Preview" style={{ maxWidth: '100%', maxHeight: '400px', borderRadius: '12px' }} />
                         ) : (

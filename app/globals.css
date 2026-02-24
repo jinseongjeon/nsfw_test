@@ -100,7 +100,8 @@ header p {
   transition: all 0.2s ease;
 }
 
-.upload-area:hover {
+.upload-area:hover,
+.upload-area.dragging {
   border-color: var(--accent-color);
   background: rgba(0, 112, 243, 0.05);
 }
@@ -154,8 +155,13 @@ header p {
   transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.pass { color: var(--success); }
-.fail { color: var(--error); }
+.pass {
+  color: var(--success);
+}
+
+.fail {
+  color: var(--error);
+}
 
 .settings-list {
   display: flex;
@@ -187,5 +193,7 @@ input[type="range"] {
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
